@@ -70,7 +70,9 @@ def cff(record: CitationRecord) -> str:
         "authors": [],
     }
     for author in record.authors:
-        person = {"given-names": author.given, "family-names": author.family}
+        person = {"family-names": author.family}
+        if author.given:
+            person["given-names"] = author.given
         if author.orcid:
             person["orcid"] = author.orcid
         if author.affiliation:
@@ -109,10 +111,15 @@ def csl(record: CitationRecord) -> dict[str, Any]:
         "title": record.title,
         "abstract": record.abstract,
         "version": record.version,
-        "author": [{"given": author.given, "family": author.family} for author in record.authors],
-        "publisher": record.publisher,
+        "author": [
+            {"given": author.given, "family": author.family}
+            if author.given
+            else {"literal": author.family}
+            for author in record.authors
+        ],
     }
     optional = {
+        "publisher": record.publisher,
         "DOI": record.doi,
         "URL": record.url,
         "keyword": "; ".join(record.keywords) or None,
@@ -134,14 +141,15 @@ def bibtex(record: CitationRecord) -> str:
         "title": "{" + latex(record.title) + "}",
         "author": " and ".join(
             "{" + latex(author.family) + "}, {" + latex(author.given) + "}"
+            if author.given
+            else "{" + latex(author.family) + "}"
             for author in record.authors
         ),
-        "publisher": latex(record.publisher),
         "note": latex(f"Computer software, version {record.version}"),
     }
     if record.released:
         fields["year"] = str(record.released.year)
-    for key, value in {"doi": record.doi, "url": record.url}.items():
+    for key, value in {"doi": record.doi, "url": record.url, "publisher": record.publisher}.items():
         if value:
             fields[key] = latex(value)
     return str(
@@ -168,11 +176,15 @@ def ris(record: CitationRecord) -> str:
     entry: dict[str, Any] = {
         "type_of_reference": "COMP",
         "title": record.title,
-        "authors": [f"{author.family}, {author.given}" for author in record.authors],
+        "authors": [
+            f"{author.family}, {author.given}" if author.given else author.family
+            for author in record.authors
+        ],
         "abstract": record.abstract,
-        "publisher": record.publisher,
         "edition": record.version,
     }
+    if record.publisher:
+        entry["publisher"] = record.publisher
     if record.keywords:
         entry["keywords"] = record.keywords
     if record.doi:

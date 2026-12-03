@@ -33,7 +33,7 @@ ORCID_X_CHECKSUM = 10
 
 
 class Author(BaseModel):
-    given: str = Field(min_length=1)
+    given: str = ""
     family: str = Field(min_length=1)
     orcid: str | None = None
     affiliation: str | None = None
@@ -109,12 +109,16 @@ def from_metadata(
     for entry in people:
         person = entry.author if isinstance(entry, AuthorRole) else entry
         affiliations = (
-            person.affiliation if isinstance(person.affiliation, list) else [person.affiliation]
+            person.affiliation
+            if isinstance(person.affiliation, list)
+            else ([person.affiliation] if person.affiliation is not None else [])
         )
         authors.append(
             Author(
-                given=clean(person.given_name),
-                family=clean(person.family_name),
+                given=clean(person.given_name) if person.given_name and person.family_name else "",
+                family=clean(person.family_name)
+                if person.given_name and person.family_name
+                else clean(person.full_name),
                 orcid=author_orcid(person.identifier),
                 affiliation="; ".join(clean(org.name) for org in affiliations),
             )
@@ -159,7 +163,7 @@ def from_metadata(
         abstract=clean(metadata.description),
         version=clean(metadata.software_version),
         authors=authors,
-        publisher=clean(metadata.publisher.name),
+        publisher=clean(metadata.publisher.name) if metadata.publisher is not None else "",
         released=release,
         doi=resolved_doi,
         url=landing,

@@ -34,6 +34,16 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Security
 
+## [0.2.0] - 2026-12-03
+
+### Changed
+
+- Bump the package minor version from 0.1.1 to 0.2.0.
+- Require Python 3.11 or newer, remove the Python 3.10 classifier, and add the Python 3.15 classifier.
+- Set the Hatch test matrix and package workflow Python matrix to Python 3.11–3.15.
+- Remove the local editable `transpiler-mate-api` override from `[tool.uv.sources]`.
+- Document Python version support in the README and documentation landing page with notices for version 0.2.0.
+
 ## [0.1.1] - 2026-09-28
 
 ### Changed
@@ -49,6 +59,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Support format selection, styles/locales, DOI and publication overrides.
 - Validate CFF/CSL schemas and protect existing outputs.
 
-[Unreleased]: https://github.com/Transpiler-Mate/cwl2citation/compare/v0.1.1...develop
+[Unreleased]: https://github.com/Transpiler-Mate/cwl2citation/compare/v0.2.0...develop
+[0.2.0]: https://github.com/Transpiler-Mate/cwl2citation/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Transpiler-Mate/cwl2citation/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Transpiler-Mate/cwl2citation/releases/tag/v0.1.0
