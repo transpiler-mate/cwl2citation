@@ -9,9 +9,13 @@ Generate a citation experience for CWL software with a Transpiler-Mate plugin: *
 
 Bootstrapped from [transpiler-mate-plugin-project-template](https://github.com/transpiler-mate/transpiler-mate-plugin-project-template).
 
+> [!IMPORTANT]
+> Starting with version 0.2.0, Python 3.10 support has been removed because it has
+> reached end of life (EOL). Python 3.15 is now supported.
+
 ## Install
 
-From this checkout (Python 3.10+):
+From this checkout (Python 3.11+):
 
 ```sh
 pip install transpiler-mate-runtime .

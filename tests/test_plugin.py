@@ -25,7 +25,7 @@ from bibtexparser.entrypoint import parse_string
 from click.testing import CliRunner
 from pylatexenc.latex2text import LatexNodes2Text
 from ruamel.yaml import YAML
-from transpiler_mate.api import AuthorRole, PluginError, PluginFailureError
+from transpiler_mate.api import AuthorRole, Person, PluginError, PluginFailureError
 from transpiler_mate.runtime.cli import main
 from transpiler_mate.runtime.context_resolver import DefaultTranspilerContextResolver
 
@@ -235,3 +235,21 @@ def test_default_and_registration() -> None:
         next(iter(entry_points(group="transpiler_mate.plugins", name="cwl2citation"))).load()
         is cwl2citation
     )
+
+
+def test_optional_metadata_and_full_name(context: Any, tmp_path: Path) -> None:
+    context.metadata.publisher = None
+    context.metadata.software_help = None
+    context.metadata.author = Person(name="Ada Lovelace", email="ada@example.org")
+    cwl2citation.execute(context, CWL2CitationOptions(output=tmp_path))
+    csl = json.loads((tmp_path / "citation.csl.json").read_text())[0]
+    assert csl["author"] == [{"literal": "Ada Lovelace"}]
+    assert "publisher" not in csl
+    cff = YAML(typ="safe").load((tmp_path / "CITATION.cff").read_text())
+    assert cff["authors"] == [{"family-names": "Ada Lovelace"}]
+    ris = rispy.loads((tmp_path / "citation.ris").read_text())[0]
+    assert ris["authors"] == ["Ada Lovelace"]
+    assert "publisher" not in ris
+    bib = parse_string((tmp_path / "citation.bib").read_text())
+    assert bib.entries[0]["author"] == "{Ada Lovelace}"
+    assert "Ada Lovelace" in (tmp_path / "citation.txt").read_text()
