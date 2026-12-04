@@ -54,7 +54,7 @@ dependencies = [
   "pylatexenc>=2.11,<3",
   "jsonschema>=4.26.0,<5",
   "ruamel.yaml>=0.19.1,<0.20",
-  "pydantic>=2.13.5,<3"
+  "pydantic>=2.14.4,<3"
 ]
 
 [project.optional-dependencies]
